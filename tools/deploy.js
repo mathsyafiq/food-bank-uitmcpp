@@ -20,7 +20,14 @@ function release(label, access, deploymentId) {
   clasp('push', '--force');
   const version = /Created version (\d+)/.exec(clasp('create-version', label + ' ' + stamp));
   if (!version) throw new Error('Could not read the new version number from clasp.');
-  clasp('update-deployment', deploymentId, '-V', version[1], '-d', label);
+  const output = clasp('update-deployment', deploymentId, '-V', version[1], '-d', label);
+  // clasp exits normally even when Google refuses the change (for example a Workspace admin blocking "Anyone"
+  // access), so check that the deployment really serves the new version.
+  const live = new RegExp(deploymentId + ' @(\\d+)').exec(clasp('deployments'));
+  if (!live || live[1] !== version[1]) {
+    throw new Error(label + ' deployment was NOT updated: it still serves version ' + (live ? live[1] : '?') +
+      ', not ' + version[1] + '. Google said: ' + output.trim());
+  }
   console.log(label + ': version ' + version[1] + ' (' + access + ')');
 }
 
