@@ -1307,6 +1307,15 @@
       box);
   }
 
+  /** Shown to admins when the student key does not match the student list (for example after a copy, decision 42). */
+  function studentKeyWarning() {
+    const check = state.data.student_key_check;
+    if (!check || !check.checked || check.matched === check.checked) return null;
+    return el('p', { class: 'notice' }, el('b', null, 'The student key does not match the student list. '),
+      (check.checked - check.matched) + ' of ' + check.checked + ' students checked do not match, so students are not recognised and past visits are not linked. ' +
+      'If this system was copied to a new account, copy STUDENT_HMAC_KEY from the old project into this one (Apps Script > Project Settings > Script Properties), exactly as it was.');
+  }
+
   function renderSetup() {
     // Locations
     const newLocName = el('input', { maxlength: '60', placeholder: 'e.g. Pantri 2' });
@@ -1362,6 +1371,7 @@
 
     view.append(
       el('h2', null, 'Setup'),
+      studentKeyWarning(),
       el('div', { class: 'card' }, el('h3', null, 'Locations'),
         table(['ID', 'Name', 'Type', 'Active', ''], locRows),
         el('div', { class: 'row' }, field('New location name', newLocName), field('Type', locType)), el('div', { class: 'actions' }, addLoc)),
@@ -1543,6 +1553,7 @@
   document.getElementById('who').textContent = BOOT.me.email + ' · ' + BOOT.me.role;
   act(null, async () => {
     await reload();
+    if (studentKeyWarning()) toast('The student key does not match the student list. See Setup.', true);
     // A link ending in #reports (or any tab name) opens that tab.
     const linked = TABS.concat(isAdmin() ? ADMIN_TABS : []).filter((t) => '#' + t[0] === location.hash)[0];
     show(linked ? linked[0] : 'stock');

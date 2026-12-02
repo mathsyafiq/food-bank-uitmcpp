@@ -124,3 +124,19 @@ test('when the day\'s email allowance is used up, staff are told instead of wait
   assert.equal(post(app, { action: 'staffRequestCode', payload: { email: 'volunteer@gmail.com' } }).error.code, 'EMAIL_LIMIT');
   assert.equal(app.mail.length, 0);
 });
+
+test('admins are warned when the student key does not match the student list, as after a copy without it', () => {
+  const app = seeded();
+  const key = app.fn('studentKey_');
+  app.db.tables.Students.push(
+    { student_key: key('2024000001'), student_id: '2024000001', name: 'A', source: 'ROSTER' },
+    { student_key: key('2024000002'), student_id: '2024000002', name: 'B', source: 'ROSTER' },
+  );
+  const admin = signIn(app, 'boss@gmail.com').pass;
+  const boot = () => post(app, { action: 'staff', pass: admin, fn: 'staffBootstrap', args: [] }).data.result;
+  assert.deepEqual(boot().student_key_check, { checked: 2, matched: 2 });
+  app.properties.STUDENT_HMAC_KEY = 'a-different-key-made-by-setup';
+  assert.deepEqual(boot().student_key_check, { checked: 2, matched: 0 });
+  const volunteer = signIn(app, 'volunteer@gmail.com').pass;
+  assert.equal(post(app, { action: 'staff', pass: volunteer, fn: 'staffBootstrap', args: [] }).data.result.student_key_check, undefined);
+});

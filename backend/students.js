@@ -84,6 +84,17 @@ function recordStudent_(student, settings, visitTime) {
   return { unverified: settings.student_mode === 'ROSTER' && !onRoster };
 }
 
+/**
+ * Whether the secret in Script Properties is the one the Students tab was made with, checked on up to 20 rows.
+ * After the system is copied to another account (decision 42) the secret must be copied too; with a new one,
+ * no student is recognised and past visits are no longer linked. Returns counts only.
+ */
+function studentKeyCheck_() {
+  const rows = Db.read('Students').filter((s) => String(s.student_id || '').trim() && String(s.student_key || '').trim()).slice(0, 20);
+  const matched = rows.filter((s) => studentKey_(StudentId.normalise(s.student_id)) === String(s.student_key)).length;
+  return { checked: rows.length, matched: matched };
+}
+
 /** Slows anyone scripting through IDs on the public link to collect names (decision 33). Pantry devices are exempt. */
 function countPublicLookup_(settings) {
   const cache = CacheService.getScriptCache();

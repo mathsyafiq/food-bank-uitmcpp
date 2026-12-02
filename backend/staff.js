@@ -68,6 +68,7 @@ function staffBootstrap() {
       data.staff = Db.read('Staff').map((s) => ({
         email: String(s.email), name: String(s.name), role: String(s.role), receives_alerts: truthy_(s.receives_alerts), active: truthy_(s.active),
       }));
+      data.student_key_check = studentKeyCheck_();
     }
     return data;
   });
