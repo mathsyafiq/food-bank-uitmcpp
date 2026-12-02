@@ -50,11 +50,16 @@ function setupPantries_() {
 
 /**
  * Public API: sets up this device as a pantry device with the office password instead of a setup code.
+ * The person types their name, which is recorded with the device and in AuditLog (decision 44). It is what they
+ * typed, not checked: the record says who claimed to set the device up.
  * After 5 wrong passwords, password setup stops for 15 minutes for everyone; setup codes keep working.
  */
 function redeemOfficePassword_(payload) {
   const saved = String(PropertiesService.getScriptProperties().getProperty('OFFICE_PASSWORD') || '');
   if (!saved) throw new ApiError('PASSWORD_OFF');
+  const person = safeText_(payload.name, 80);
+  if (person.replace(/^'/, '').length < 2) throw new ApiError('NAME_REQUIRED');
+  const by = OFFICE_DEVICE_BY + ': ' + person;
   const cache = CacheService.getScriptCache();
   if (cache.get('officelock')) throw new ApiError('PASSWORD_LOCKED');
   const parts = saved.split('$');
@@ -64,7 +69,7 @@ function redeemOfficePassword_(payload) {
     if (fails >= OFFICE_PASSWORD_TRIES) {
       cache.remove('officefails');
       cache.put('officelock', '1', OFFICE_PASSWORD_LOCK_SECONDS);
-      audit_({ email: OFFICE_DEVICE_BY }, 'office_password_locked', OFFICE_PASSWORD_TRIES + ' wrong passwords');
+      audit_({ email: by }, 'office_password_locked', OFFICE_PASSWORD_TRIES + ' wrong passwords; the last by this name');
       throw new ApiError('PASSWORD_LOCKED');
     }
     cache.put('officefails', String(fails), OFFICE_PASSWORD_LOCK_SECONDS);
@@ -73,8 +78,8 @@ function redeemOfficePassword_(payload) {
   cache.remove('officefails');
   const label = safeText_(payload.label, 60) || 'Pantry device';
   return Db.withLock(() => {
-    const device = createDevice_(payload.location_id, label, OFFICE_DEVICE_BY);
-    audit_({ email: OFFICE_DEVICE_BY }, 'device_setup', device.label + ' at ' + device.location_name);
+    const device = createDevice_(payload.location_id, label, by);
+    audit_({ email: by }, 'device_setup', device.label + ' at ' + device.location_name);
     return device;
   });
 }

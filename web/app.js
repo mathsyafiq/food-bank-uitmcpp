@@ -832,12 +832,15 @@ function renderSetup() {
 function renderOfficeSetup() {
   const pantry = el('select', { id: 'pantry', disabled: true }, el('option', { value: '' }, 'Loading pantries…'));
   const label = el('input', { id: 'device-label', maxlength: '60', placeholder: 'Pantry laptop' });
+  const person = el('input', { id: 'office-name', autocomplete: 'name', maxlength: '80' });
   const password = el('input', { id: 'office-password', type: 'password', autocomplete: 'off', maxlength: '200' });
   const error = el('p', { class: 'error', role: 'alert' });
   const save = el('button', { class: 'primary', type: 'submit', disabled: true }, 'Set up this device');
   const form = el('form', { class: 'card', novalidate: true },
     el('label', { for: 'pantry' }, 'Pantry'), pantry,
     el('label', { for: 'device-label' }, 'Device name'), label,
+    el('label', { for: 'office-name' }, 'Your name'), person,
+    el('p', { class: 'muted field-note' }, 'Recorded with the device, so staff know who set it up.'),
     el('label', { for: 'office-password' }, 'Office password'), password,
     error, save,
     el('button', { class: 'link', type: 'button', onclick: renderSetup }, 'Use a setup code instead'));
@@ -845,9 +848,13 @@ function renderOfficeSetup() {
     e.preventDefault();
     if (save.classList.contains('is-busy')) return;
     if (!pantry.value) return error.replaceChildren('Choose the pantry this device is for.');
+    if (person.value.trim().length < 2) {
+      person.focus();
+      return error.replaceChildren('Enter your name, so staff know who set up this device.');
+    }
     try {
       await whileBusy(save, (async () => finishSetup(await call('redeemOfficePassword', {
-        password: password.value, location_id: pantry.value, label: label.value.trim() || 'Pantry laptop',
+        password: password.value, name: person.value.trim(), location_id: pantry.value, label: label.value.trim() || 'Pantry laptop',
       })))());
       renderStart();
     } catch (err) {
@@ -867,7 +874,7 @@ function renderOfficeSetup() {
       ...result.pantries.map((p) => el('option', { value: p.location_id, selected: p.location_id === state.pantryId }, p.name)));
     pantry.disabled = false;
     save.disabled = false;
-    (pantry.value ? password : pantry).focus();
+    (pantry.value ? person : pantry).focus();
   }, (err) => error.replaceChildren(errorText(err)));
 }
 

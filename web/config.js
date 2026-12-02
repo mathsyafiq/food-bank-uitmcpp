@@ -3,5 +3,5 @@
 window.APP_CONFIG = {
   apiUrl: 'https://script.google.com/macros/s/AKfycbx-izR6_h3q5-hlEX2OdyOjD66brw0B4izZa3NMF7gl1Lb7lQKBHrZirx95hQRQKFO9/exec',
   staffUrl: 'https://mathsyafiq.github.io/food-bank-uitmcpp/staff/',
-  version: '0.4.2',
+  version: '0.4.3',
 };

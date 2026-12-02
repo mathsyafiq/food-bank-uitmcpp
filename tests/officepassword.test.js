@@ -18,7 +18,7 @@ function seeded() {
 }
 
 const post = (app, body) => JSON.parse(app.fn('doPost')({ postData: { contents: JSON.stringify(body) } }).text);
-const redeem = (app, password, extra) => post(app, { action: 'redeemOfficePassword', payload: Object.assign({ password, location_id: 'P1', label: 'Office laptop' }, extra) });
+const redeem = (app, password, extra) => post(app, { action: 'redeemOfficePassword', payload: Object.assign({ password, name: 'Aminah Office', location_id: 'P1', label: 'Office laptop' }, extra) });
 
 function withPassword() {
   const app = seeded();
@@ -56,11 +56,12 @@ test('the right password sets up a device for the chosen pantry, and it works li
   assert.equal(res.data.location_name, 'Pantri 1');
   assert.equal(res.data.label, 'Office laptop');
   const device = app.db.tables.Devices[0];
-  assert.equal(device.created_by, 'office password');
+  assert.equal(device.created_by, 'office password: Aminah Office');
   assert.equal(JSON.stringify(device).includes(res.data.device_key), false); // Only the hash is kept.
   const catalog = post(app, { action: 'catalog', device: { id: res.data.device_id, key: res.data.device_key }, payload: {} });
   assert.equal(catalog.data.location.name, 'Pantri 1');
   assert.equal(app.db.tables.AuditLog.at(-1).action, 'device_setup');
+  assert.equal(app.db.tables.AuditLog.at(-1).staff_email, 'office password: Aminah Office');
   // Only active pantries: not the store, not a closed pantry.
   assert.equal(redeem(app, PASSWORD, { location_id: 'S1' }).error.code, 'LOCATION_INVALID');
   assert.equal(redeem(app, PASSWORD, { location_id: 'P2' }).error.code, 'LOCATION_INVALID');
@@ -85,4 +86,14 @@ test('turning the password off stops it; it never opens the staff functions', ()
   assert.equal(app.fn('adminSetOfficePassword')('').on, false);
   assert.equal(app.properties.OFFICE_PASSWORD, undefined);
   assert.equal(redeem(app, PASSWORD).error.code, 'PASSWORD_OFF');
+});
+
+test('the person must give their name; a missing name does not count as a wrong password', () => {
+  const app = withPassword();
+  for (const name of [undefined, '', ' ', 'A']) {
+    assert.equal(redeem(app, 'wrong-password', { name }).error.code, 'NAME_REQUIRED');
+  }
+  assert.equal(app.cache.officefails, undefined);
+  assert.equal(redeem(app, PASSWORD, { name: '=HYPERLINK("x")' }).ok, true);
+  assert.equal(app.db.tables.Devices[0].created_by, "office password: '=HYPERLINK(\"x\")"); // Stored as text, never a formula.
 });
