@@ -1316,6 +1316,37 @@
       'If this system was copied to a new account, copy STUDENT_HMAC_KEY from the old project into this one (Apps Script > Project Settings > Script Properties), exactly as it was.');
   }
 
+  /** The office password (decision 43): sets up pantry devices when no staff member is free; nothing else. */
+  function officePasswordCard() {
+    const on = !!state.data.office_password_on;
+    const first = el('input', { type: 'password', autocomplete: 'new-password', maxlength: '200' });
+    const again = el('input', { type: 'password', autocomplete: 'new-password', maxlength: '200' });
+    const save = el('button', { class: 'secondary' }, on ? 'Change password' : 'Set password');
+    save.addEventListener('click', () => act(save, async () => {
+      if (first.value !== again.value) throw new Error('The two passwords are not the same.');
+      if (first.value.length < 10) throw new Error('Use at least 10 characters.');
+      await call('adminSetOfficePassword', first.value);
+      await reload();
+      show('setup');
+      toast('Office password saved. Tell it only to the people in the office who need it.');
+    }));
+    const off = on ? el('button', { class: 'danger' }, 'Turn off') : null;
+    if (off) off.addEventListener('click', () => act(off, async () => {
+      if (!confirm('Turn off the office password? Pantry devices can then be set up only with a code from staff.')) return;
+      await call('adminSetOfficePassword', '');
+      await reload();
+      show('setup');
+      toast('Office password turned off.');
+    }));
+    return el('div', { class: 'card' }, el('h3', null, 'Office password (pantry device setup)'),
+      el('p', { class: 'muted' }, 'Lets someone in the office set up a pantry device when no staff member is free to give a setup code: on the device, ' +
+        'Pantry device setup > "No staff available? Use the office password". It cannot open this staff app, change stock or see student data. ' +
+        'After 5 wrong tries it stops for 15 minutes. Devices set up this way show "office password" on the Devices page, where staff can remove them.'),
+      el('p', null, 'Status: ', el('b', null, on ? 'on' : 'off')),
+      el('div', { class: 'row' }, field(on ? 'New password' : 'Password', first, 'At least 10 characters. Not the Gmail password.'), field('Type it again', again)),
+      el('div', { class: 'actions' }, save, off));
+  }
+
   function renderSetup() {
     // Locations
     const newLocName = el('input', { maxlength: '60', placeholder: 'e.g. Pantri 2' });
@@ -1376,6 +1407,7 @@
         table(['ID', 'Name', 'Type', 'Active', ''], locRows),
         el('div', { class: 'row' }, field('New location name', newLocName), field('Type', locType)), el('div', { class: 'actions' }, addLoc)),
       namelistCard(),
+      officePasswordCard(),
       el('div', { class: 'card' }, el('h3', null, 'Settings'), settingRows, el('div', { class: 'actions' }, saveSettings)),
       el('div', { class: 'card' }, el('h3', null, 'Print'),
         el('p', { class: 'muted' }, 'A QR poster for each active pantry, for students using their own phones, and barcode labels for items that have no barcode of their own.'),

@@ -24,6 +24,9 @@ function handlePublic_(request) {
   const payload = request.payload && typeof request.payload === 'object' ? request.payload : {};
   if (action === 'ping') return { time: new Date().toISOString() };
   if (action === 'redeemSetupCode') return redeemSetupCode_(payload);
+  // Device setup with the office password instead of a code (officepassword.js, decision 43).
+  if (action === 'setupPantries') return setupPantries_();
+  if (action === 'redeemOfficePassword') return redeemOfficePassword_(payload);
   if (action === 'photos') return { photos: photosFor_(payload.item_ids) };
   // Staff page on the student app's site (staffauth.js, decision 41).
   if (action === 'staffRequestCode') return staffRequestCode_(payload);

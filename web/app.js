@@ -784,6 +784,17 @@ function renderThanks(savedOffline) {
 
 // ---------- Pantry device setup and sync ----------
 
+/** Saves this device's pantry setup (from a setup code or the office password) and opens the start screen. */
+async function finishSetup(device) {
+  state.device = device;
+  await store.set('kv', 'device', device);
+  await store.askToPersist();
+  if (!(await store.isPersistent())) {
+    alert('Warning: this browser cannot keep data after the page closes (private mode?). Offline visits would be lost.');
+  }
+  await loadCatalog();
+}
+
 function renderSetup() {
   const code = el('input', { id: 'code', autocomplete: 'off', autocapitalize: 'characters', maxlength: '9', placeholder: 'ABCD-EFGH' });
   const error = el('p', { class: 'error', role: 'alert' });
@@ -796,21 +807,14 @@ function renderSetup() {
       el('li', null, 'Enter the code below.')),
     staffUrl ? el('a', { class: 'secondary', href: staffUrl, target: '_blank', rel: 'noopener' }, 'Staff sign-in (opens the staff app)') : null,
     el('label', { for: 'code', style: 'margin-top:24px' }, 'Setup code'), code, error, save,
+    el('button', { class: 'link', type: 'button', onclick: renderOfficeSetup }, 'No staff available? Use the office password'),
+    el('br'),
     el('button', { class: 'link', type: 'button', onclick: renderStart }, 'Back'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (save.classList.contains('is-busy')) return;
     try {
-      await whileBusy(save, (async () => {
-        const device = await call('redeemSetupCode', { code: code.value });
-        state.device = device;
-        await store.set('kv', 'device', device);
-        await store.askToPersist();
-        if (!(await store.isPersistent())) {
-          alert('Warning: this browser cannot keep data after the page closes (private mode?). Offline visits would be lost.');
-        }
-        await loadCatalog();
-      })());
+      await whileBusy(save, (async () => finishSetup(await call('redeemSetupCode', { code: code.value })))());
       renderStart();
     } catch (err) {
       error.replaceChildren(errorText(err));
@@ -819,6 +823,52 @@ function renderSetup() {
   screen(el('header', { class: 'top' }, el('h1', null, 'Pantry device setup'),
     el('p', { class: 'subtle' }, 'For staff. Turns this laptop or phone into a pantry device that keeps working offline.')), form);
   code.focus();
+}
+
+/**
+ * Device setup with the office password (docs/DECISIONS.md 43), for when no staff member is free to give a setup
+ * code. The password only sets up a pantry device; it cannot open the staff app.
+ */
+function renderOfficeSetup() {
+  const pantry = el('select', { id: 'pantry', disabled: true }, el('option', { value: '' }, 'Loading pantries…'));
+  const label = el('input', { id: 'device-label', maxlength: '60', placeholder: 'Pantry laptop' });
+  const password = el('input', { id: 'office-password', type: 'password', autocomplete: 'off', maxlength: '200' });
+  const error = el('p', { class: 'error', role: 'alert' });
+  const save = el('button', { class: 'primary', type: 'submit', disabled: true }, 'Set up this device');
+  const form = el('form', { class: 'card', novalidate: true },
+    el('label', { for: 'pantry' }, 'Pantry'), pantry,
+    el('label', { for: 'device-label' }, 'Device name'), label,
+    el('label', { for: 'office-password' }, 'Office password'), password,
+    error, save,
+    el('button', { class: 'link', type: 'button', onclick: renderSetup }, 'Use a setup code instead'));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (save.classList.contains('is-busy')) return;
+    if (!pantry.value) return error.replaceChildren('Choose the pantry this device is for.');
+    try {
+      await whileBusy(save, (async () => finishSetup(await call('redeemOfficePassword', {
+        password: password.value, location_id: pantry.value, label: label.value.trim() || 'Pantry laptop',
+      })))());
+      renderStart();
+    } catch (err) {
+      password.select();
+      error.replaceChildren(errorText(err));
+    }
+  });
+  screen(el('header', { class: 'top' }, el('h1', null, 'Set up with the office password'),
+    el('p', { class: 'subtle' }, 'For the office, when no staff member is free to give a setup code. Staff can see and remove this device on their Devices page.')), form);
+  call('setupPantries', {}).then((result) => {
+    if (!result.office_password) {
+      pantry.replaceChildren(el('option', { value: '' }, '—'));
+      error.replaceChildren('No office password is set yet. Ask an admin to set one, or ask staff for a setup code.');
+      return;
+    }
+    pantry.replaceChildren(el('option', { value: '' }, 'Choose a pantry'),
+      ...result.pantries.map((p) => el('option', { value: p.location_id, selected: p.location_id === state.pantryId }, p.name)));
+    pantry.disabled = false;
+    save.disabled = false;
+    (pantry.value ? password : pantry).focus();
+  }, (err) => error.replaceChildren(errorText(err)));
 }
 
 async function renderSync() {

@@ -91,6 +91,7 @@ function loadBackend() {
       getScriptProperties: () => ({
         getProperty: (k) => (k in properties ? properties[k] : null),
         setProperty: (k, v) => { properties[k] = String(v); },
+        deleteProperty: (k) => { delete properties[k]; },
       }),
     },
     CacheService: {

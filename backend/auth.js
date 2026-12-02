@@ -77,28 +77,33 @@ function redeemSetupCode_(payload) {
     if (!raw) throw new ApiError('SETUP_CODE_INVALID');
     cache.remove('setup:' + code);
     const info = JSON.parse(raw);
-    const location = activeLocation_(info.location_id, 'PANTRY');
-    const key = randomHex_(64);
-    const now = new Date();
-    const device = {
-      device_id: Utilities.getUuid(),
-      label: info.label,
-      location_id: info.location_id,
-      key_hash: sha256Hex_(key),
-      created_by: info.created_by,
-      created_at: now,
-      last_seen: now,
-      revoked: false,
-    };
-    Db.append('Devices', [device]);
-    return {
-      device_id: device.device_id,
-      device_key: key,
-      label: device.label,
-      location_id: device.location_id,
-      location_name: String(location.name),
-    };
+    return createDevice_(info.location_id, info.label, info.created_by);
   });
+}
+
+/** Adds a pantry device and returns its key, which is never stored (only its hash). Call inside Db.withLock. */
+function createDevice_(locationId, label, createdBy) {
+  const location = activeLocation_(locationId, 'PANTRY');
+  const key = randomHex_(64);
+  const now = new Date();
+  const device = {
+    device_id: Utilities.getUuid(),
+    label: label,
+    location_id: String(location.location_id),
+    key_hash: sha256Hex_(key),
+    created_by: createdBy,
+    created_at: now,
+    last_seen: now,
+    revoked: false,
+  };
+  Db.append('Devices', [device]);
+  return {
+    device_id: device.device_id,
+    device_key: key,
+    label: device.label,
+    location_id: device.location_id,
+    location_name: String(location.name),
+  };
 }
 
 /** Checks the device id and key sent with a request. Throws DEVICE_REVOKED if they do not match. */

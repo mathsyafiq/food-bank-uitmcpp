@@ -168,7 +168,7 @@ Not covered by the nightly job:
 
 ### 7. Audit log
 
-The AuditLog tab records the time and staff email for each student look-up (a short part of the keyed code, not the ID), each HEP export (with the number of students), changes to the staff list and settings, new locations and items, revoked devices, and each sign-in with an emailed code. Only the owner can edit it. An admin reviews it monthly **(to confirm who, and how often)**.
+The AuditLog tab records the time and staff email for each student look-up (a short part of the keyed code, not the ID), each HEP export (with the number of students), changes to the staff list and settings, new locations and items, revoked devices, each sign-in with an emailed code, and each pantry device set up with the office password (and any lockout after wrong passwords). The office password itself is kept only as a salted hash in the script's settings. Only the owner can edit it. An admin reviews it monthly **(to confirm who, and how often)**.
 
 ### 8. Exports for HEP
 

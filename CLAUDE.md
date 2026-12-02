@@ -42,7 +42,7 @@ Current scale:
 - **Pantry phones:** pantry-owned phones used by staff or volunteers.
 - **Students' own phones:** used when no pantry device is available. Reached by scanning the QR poster.
 
-Pantry devices (laptop and pantry phones) are set up once by staff, using a device key issued from the staff pages. The key ties the device to one pantry, turns on offline mode (section 9), and can be revoked. Any device without a key is treated as a student phone. The QR poster URL carries the pantry ID (for example `?p=P1`), which is not personal data.
+Pantry devices (laptop and pantry phones) are set up once by staff, using a device key issued from the staff pages, or, when no staff member is free, by someone in the office with the office password, which does nothing but set up a device (decision 43). The key ties the device to one pantry, turns on offline mode (section 9), and can be revoked. Any device without a key is treated as a student phone. The QR poster URL carries the pantry ID (for example `?p=P1`), which is not personal data.
 
 ### Students
 - **No sign-in.** Students never log in with Google or any account.

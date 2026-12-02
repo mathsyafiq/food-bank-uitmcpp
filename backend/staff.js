@@ -69,6 +69,7 @@ function staffBootstrap() {
         email: String(s.email), name: String(s.name), role: String(s.role), receives_alerts: truthy_(s.receives_alerts), active: truthy_(s.active),
       }));
       data.student_key_check = studentKeyCheck_();
+      data.office_password_on = officePasswordIsSet_();
     }
     return data;
   });
