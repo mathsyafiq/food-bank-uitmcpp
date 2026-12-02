@@ -1,6 +1,8 @@
-// Pushes the backend and points both web app deployments at new versions (docs/PLAN.md section 1).
-// The API deployment must allow "Anyone" and the staff deployment only UiTM accounts. Apps Script reads that
-// from appsscript.json inside the version a deployment uses, so each deployment gets its own version.
+// Pushes the backend and points the web app deployments at new versions (docs/PLAN.md section 1).
+// The API deployment must allow "Anyone". On a Google Workspace account there was also a staff deployment for
+// UiTM accounts only; the food bank Gmail has none (docs/DECISIONS.md 42), so it runs only if deploy-ids.json
+// lists one. Apps Script reads the access from appsscript.json inside the version a deployment uses, so each
+// deployment gets its own version.
 //   npm run deploy
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -33,7 +35,7 @@ function release(label, access, deploymentId) {
 
 try {
   release('API', 'ANYONE_ANONYMOUS', ids.api);
-  release('Staff', 'DOMAIN', ids.staff);
+  if (ids.staff) release('Staff', 'DOMAIN', ids.staff);
 } finally {
   fs.writeFileSync(MANIFEST, original);
   clasp('push', '--force');

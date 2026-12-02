@@ -76,7 +76,7 @@ function sendStockAlerts_(now) {
       ['Item', 'On hand', 'Threshold', 'Reorder qty'],
       group.map((a) => [items[a.item_id].name, a.on_hand, a.threshold, reorder[Stock.key(a.item_id, a.location_id)] || ''])
     );
-    sendMail_(recipients, subject, html);
+    if (!sendMail_(recipients, subject, html)) return; // Not logged, so the next hourly run tries again.
     Db.append('AlertLog', group.map((a) => ({ date: today, location_id: a.location_id, item_id: a.item_id, alert_type: a.type, sent_at: now })));
     sent += group.length;
   });

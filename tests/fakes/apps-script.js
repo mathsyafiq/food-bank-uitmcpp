@@ -67,13 +67,14 @@ function loadBackend() {
   const properties = {};
   const cache = {};
   const mail = [];
+  const mailQuota = { daily: 100 }; // Like a Gmail account: 100 recipients a day.
   const books = {}; // Other spreadsheets the owner can open, such as the student namelist: {id: {name, tabs}}.
   const fakeSheet = (book, tab) => ({
     getName: () => tab,
     getDataRange: () => ({ getDisplayValues: () => book.tabs[tab].map((row) => row.map((v) => String(v))) }),
   });
   const context = {
-    console: { log() {}, error() {} },
+    console: { log() {}, warn() {}, error() {} },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },
@@ -121,7 +122,10 @@ function loadBackend() {
       MimeType: { JSON: 'json' },
       createTextOutput: (text) => ({ text, setMimeType() { return this; } }),
     },
-    MailApp: { sendEmail: (msg) => mail.push(msg) },
+    MailApp: {
+      sendEmail: (msg) => mail.push(msg),
+      getRemainingDailyQuota: () => mailQuota.daily - mail.reduce((n, m) => n + String(m.to).split(',').length, 0),
+    },
     HtmlService: {
       createHtmlOutputFromFile: (name) => ({ getContent: () => fs.readFileSync(path.join(ROOT, name + '.html'), 'utf8') }),
     },
@@ -137,7 +141,7 @@ function loadBackend() {
   const db = createFakeDb(run('SCHEMA'));
   context.Db = db;
   properties.STUDENT_HMAC_KEY = 'test-secret-key';
-  return { run, db, user, mail, cache, properties, books, fn: (name) => run(name) };
+  return { run, db, user, mail, mailQuota, cache, properties, books, fn: (name) => run(name) };
 }
 
 module.exports = { loadBackend };

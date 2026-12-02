@@ -34,6 +34,7 @@ const MESSAGES = {
   SIGNED_OUT: ['Sesi tamat. Sila log masuk semula.', 'Your sign-in has ended. Please sign in again.'],
   CODE_WAIT: ['Sila tunggu seminit sebelum meminta kod baharu.', 'Please wait a minute before asking for another code.'],
   CODE_WRONG: ['Kod tidak betul.', 'That code is not right. Check the latest email and try again.'],
+  EMAIL_LIMIT: ['Had e-mel harian telah dicapai.', "Today's email limit has been reached, so no code can be sent. Try again tomorrow."],
   CODE_EXPIRED: ['Kod telah tamat tempoh.', 'That code has expired or was tried too many times. Ask for a new code.'],
   NOT_STAFF: ['Akaun ini tiada akses staf.', 'This account does not have staff access. Ask an admin to add you.'],
   ADMIN_ONLY: ['Hanya admin boleh berbuat demikian.', 'Only an admin can do that.'],

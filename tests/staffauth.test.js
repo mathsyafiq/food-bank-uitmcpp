@@ -117,3 +117,10 @@ test('every function the staff page can name checks the role itself', () => {
     assert.match(body.split('\n')[1], /staffCall_\('(staff|admin)'/, name + ' must go through staffCall_');
   }
 });
+
+test('when the day\'s email allowance is used up, staff are told instead of waiting for a code', () => {
+  const app = seeded();
+  app.mailQuota.daily = 0;
+  assert.equal(post(app, { action: 'staffRequestCode', payload: { email: 'volunteer@gmail.com' } }).error.code, 'EMAIL_LIMIT');
+  assert.equal(app.mail.length, 0);
+});

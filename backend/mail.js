@@ -21,8 +21,18 @@ function htmlTable_(headers, rows) {
     '</table>';
 }
 
+// A Gmail account may email 100 recipients a day (a Workspace account 1,500). Alerts always leave this many for
+// staff sign-in codes; when the allowance is low they wait, and stock alerts try again at the next hourly run
+// (docs/DECISIONS.md 42).
+const SIGN_IN_EMAIL_RESERVE = 20;
+
+/** Sends one email to the list. Returns false if there is no one to send to or the daily allowance is low. */
 function sendMail_(to, subject, html) {
   if (!to.length) return false;
+  if (MailApp.getRemainingDailyQuota() - to.length < SIGN_IN_EMAIL_RESERVE) {
+    console.warn('Daily email allowance low: "' + subject + '" not sent.');
+    return false;
+  }
   const settings = getSettings_();
   const link = settings.staff_url ? '<p><a href="' + escapeHtml_(settings.staff_url) + '">Open the staff app</a></p>' : '';
   MailApp.sendEmail({

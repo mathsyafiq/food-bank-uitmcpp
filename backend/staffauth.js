@@ -6,7 +6,7 @@
 const STAFF_CODE_MINUTES = 10;
 const STAFF_CODE_TRIES = 5;
 const STAFF_PASS_HOURS = 12;
-const STAFF_CODES_PER_HOUR = 60; // Across everyone, so no one can use up the daily email quota.
+const STAFF_CODES_PER_HOUR = 30; // Across everyone, so no one can use up the daily email allowance (100 on Gmail).
 
 // Whose pass the current request carries: null on the staff deployment, where Google says who is signed in
 // (auth.js currentStaff_). Set only while staffApi_() runs one call.
@@ -39,6 +39,7 @@ function staffRequestCode_(payload) {
     const hour = 'codes:' + Math.floor(Date.now() / 3600000);
     const sent = Number(cache.get(hour)) || 0;
     if (sent >= STAFF_CODES_PER_HOUR) throw new ApiError('TOO_MANY_REQUESTS');
+    if (MailApp.getRemainingDailyQuota() < 1) throw new ApiError('EMAIL_LIMIT');
     cache.put(hour, String(sent + 1), 3700);
     const code = String(parseInt(randomHex_(8), 16) % 1000000).padStart(6, '0');
     const expires = Date.now() + STAFF_CODE_MINUTES * 60000;

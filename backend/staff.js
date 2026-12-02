@@ -11,7 +11,9 @@ function doGet() {
       '<div style="font:15px/1.5 system-ui,-apple-system,sans-serif;max-width:420px;margin:72px auto;padding:0 20px;color:#111110">' +
       '<p style="display:inline-block;margin:0 0 14px;padding:2px 8px;border-radius:999px;background:#eeeeea;color:#5d5d57;font-size:12px;font-weight:600">Staff</p>' +
       '<h1 style="margin:0 0 8px;font-size:24px;letter-spacing:-0.02em">Food Bank UiTMCPP</h1>' +
-      '<p style="margin:0;color:#5d5d57">' + escapeHtml_(message) + '</p></div>'
+      '<p style="margin:0;color:#5d5d57">' + escapeHtml_(message) + '</p>' +
+      // Staff without a UiTM account (and everyone, once the system belongs to the food bank Gmail) use this page.
+      '<p style="margin:16px 0 0"><a href="' + escapeHtml_(APP_URLS.staff) + '" target="_top">Open the staff page</a> and sign in with a code sent to your email.</p></div>'
     ).setTitle('Food Bank UiTMCPP');
   }
   const page = HtmlService.createTemplateFromFile('backend/ui/staff');

@@ -250,6 +250,18 @@ test('low and zero stock alerts go out once a day and name the location', () => 
   assert.equal(app.fn('sendStockAlerts_')(new Date()), 0);
 });
 
+test('when the daily email allowance runs low, alerts wait and leave room for sign-in codes', () => {
+  const app = seeded();
+  asStaff(app, 'staff@uitm.edu.my', 'staffReceive', { location_id: 'S1', quantities: { 'NB-001': 3, 'NB-002': 20 } });
+  asStaff(app, 'staff@uitm.edu.my', 'staffTransfer', { from_location_id: 'S1', to_location_id: 'P1', quantities: { 'NB-001': 3 } });
+  app.mailQuota.daily = 20; // Exactly the reserve for sign-in codes.
+  assert.equal(app.fn('sendStockAlerts_')(new Date()), 0);
+  assert.equal(app.mail.length, 0);
+  assert.equal(app.db.tables.AlertLog.length, 0); // Not logged, so the next hourly run tries again.
+  app.mailQuota.daily = 100;
+  assert.equal(app.fn('sendStockAlerts_')(new Date()), 2);
+});
+
 test('the large-quantity digest lists visits without student data', () => {
   const app = seeded();
   submit(app, visit([{ item_id: 'NB-001', qty: 15 }]));
