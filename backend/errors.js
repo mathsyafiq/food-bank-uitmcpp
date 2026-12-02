@@ -30,7 +30,7 @@ const MESSAGES = {
   ITEM_UNKNOWN: ['Ada barang yang tidak dikenali. Sila muat semula halaman.', 'An item was not recognised. Please reload the page.'],
   QTY_INVALID: ['Kuantiti tidak sah.', 'A quantity is not valid.'],
 
-  NOT_SIGNED_IN: ['Sila log masuk dengan akaun UiTM.', 'Please sign in with your UiTM account.'],
+  NOT_SIGNED_IN: ['Sila log masuk di halaman staf.', 'Staff sign in on the staff page.'],
   SIGNED_OUT: ['Sesi tamat. Sila log masuk semula.', 'Your sign-in has ended. Please sign in again.'],
   CODE_WAIT: ['Sila tunggu seminit sebelum meminta kod baharu.', 'Please wait a minute before asking for another code.'],
   CODE_WRONG: ['Kod tidak betul.', 'That code is not right. Check the latest email and try again.'],

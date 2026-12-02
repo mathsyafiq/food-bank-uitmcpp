@@ -132,7 +132,7 @@ The data is not used for anything else. A visit holds up to 5 items, but there i
 
 ### 4. Where it is kept
 
-- **Google Sheet and Apps Script project** owned by a UiTM institutional Google Workspace account, not a personal one. Google may store the data outside Malaysia **(to confirm with ICT that UiTM's Google Workspace agreement covers this)**.
+- **Google Sheet and Apps Script project** owned by the food bank's own Gmail account (foodbankuitmcpp@gmail.com), not a person's. The unit keeps the password and recovery email, and 2-Step Verification is on. They moved there from a UiTM account on 3 December 2026, because UiTM blocked the public web app the student app needs (`docs/MIGRATION.md`). This means student data is held in a consumer Google account outside UiTM's Workspace, and Google may store it outside Malaysia **(to confirm with UiTM's data protection contact that this is acceptable)**.
 - **Students tab:** student ID, name, college, whether the student is on the namelist, consent time, visit dates and visit count. Admins import the namelist from a Google Sheet owned by the system account; only the ID, name and college columns are taken. (Older rows may still hold a faculty or programme; these are no longer collected.)
 - **Student app screens:** after an ID is entered, the student's name and college are shown so the student can confirm "this is me". This applies to students on the namelist and to walk-ins who registered on an earlier visit. This means anyone who knows a student's ID can see their name and college, and, for a walk-in, that they have used the food bank. The system owner accepted this risk on 19 October 2026; look-ups from students' own phones are limited per minute **(to confirm with the legal office)**.
 - **Visits tab:** each visit is linked to a student only by a keyed code (HMAC-SHA256). The key is kept in the Apps Script project's settings (Script Properties), never in the Sheet, the apps or the code repository.
@@ -145,7 +145,7 @@ The data is not used for anything else. A visit holds up to 5 items, but there i
 
 | Who | What they can see |
 |---|---|
-| Owner (institutional account) | Everything, including the spreadsheet. The only account that can edit the Students, Visits, Transactions and AuditLog tabs directly. |
+| Owner (the food bank Gmail account) | Everything, including the spreadsheet. The only account that can edit the Students, Visits, Transactions and AuditLog tabs directly. |
 | Admins (role admin on the Staff tab) | In the staff app: student look-up by ID, the HEP export, the staff list and settings. |
 | Staff (role staff) | Stock, deliveries, transfers, counts, adjustments, voids, items and reports. No student IDs, names or colleges. Staff never open the spreadsheet. |
 | Students | Only their own screen. The ID is shown masked (for example 2023••••89). |

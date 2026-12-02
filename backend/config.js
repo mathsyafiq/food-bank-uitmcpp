@@ -1,6 +1,6 @@
 // Public links, used when the pwa_url and staff_url settings are blank. The staff page signs in with a code
-// emailed to an address in the Staff tab (decision 41). The UiTM-only staff deployment still works as a backup:
-// https://script.google.com/macros/s/AKfycbyDrHlZgISTgVhhI35MW-KOwnAXkks10Wj-9AZJ77ahIYO5EViH4ahiR2IYZ6nBTcsj/exec
+// emailed to an address in the Staff tab (decision 41). Since the move to the food bank Gmail (decision 42)
+// there is no UiTM-only staff link; the old one belongs to the old UiTM project and Sheet.
 const APP_URLS = {
   pwa: 'https://mathsyafiq.github.io/food-bank-uitmcpp/',
   staff: 'https://mathsyafiq.github.io/food-bank-uitmcpp/staff/',

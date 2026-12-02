@@ -23,7 +23,7 @@ Current scale:
 
 ## 3. Chosen Stack (confirm in plan, do not change without asking)
 
-- **Backend:** Google Apps Script web app, bound to a Google Sheet. Both are owned by a UiTM institutional (shared) account, not a personal one, so they survive staff turnover.
+- **Backend:** Google Apps Script web app, bound to a Google Sheet. Both are owned by the food bank's own Gmail account (foodbankuitmcpp@gmail.com), not a person's, so they survive staff turnover. They moved there from a UiTM account on 2026-12-03, after UiTM blocked web apps open to "Anyone" (decision 42, `docs/MIGRATION.md`).
   - The PWA calls a JSON API (`doPost`) deployed as "Anyone".
   - Requests use `Content-Type: text/plain`, because Apps Script does not answer CORS preflight.
   - Apps Script cannot read request headers, so any key or token goes in the request body.
