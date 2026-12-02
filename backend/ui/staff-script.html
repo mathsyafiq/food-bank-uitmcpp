@@ -1191,7 +1191,7 @@
 
   function renderStaff(editing) {
     const person = editing || { email: '', name: '', role: 'staff', receives_alerts: false, active: true };
-    const email = el('input', { type: 'email', value: person.email, readonly: !!editing, placeholder: 'name@uitm.edu.my' });
+    const email = el('input', { type: 'email', value: person.email, readonly: !!editing, placeholder: 'name@uitm.edu.my or name@gmail.com' });
     const name = el('input', { value: person.name, maxlength: '80' });
     const role = el('select', null, ['staff', 'admin'].map((r) => el('option', { value: r, selected: person.role === r }, r)));
     const alerts = el('input', { type: 'checkbox', checked: person.receives_alerts });
@@ -1205,14 +1205,14 @@
     }));
     view.append(
       el('h2', null, 'Staff access'),
-      el('p', { class: 'muted' }, 'Only people listed here and active can open the staff app. Admins also see student data, settings and this list. Staff do not need access to the spreadsheet itself.'),
+      el('p', { class: 'muted' }, 'Only people listed here and active can open the staff app. They sign in with a code sent to this email, so a personal Gmail works; UiTM emails can also use the UiTM-only link. Admins also see student data, settings and this list. Staff do not need access to the spreadsheet itself.'),
       table(['Email', 'Name', 'Role', 'Alerts', 'Active', ''], state.data.staff.map((s) => el('tr', null,
         el('td', null, s.email), el('td', null, s.name), el('td', null, s.role), el('td', null, s.receives_alerts ? 'yes' : ''),
         el('td', null, s.active ? 'yes' : 'no'),
         el('td', null, el('button', { class: 'secondary', onclick: () => { view.replaceChildren(); renderStaff(s); } }, 'Edit'))))),
       el('div', { class: 'card' },
         el('h3', null, editing ? 'Edit ' + person.email : 'Add a person'),
-        el('div', { class: 'row' }, field('UiTM email', email), field('Name', name), field('Role', role)),
+        el('div', { class: 'row' }, field('Email (UiTM or Gmail)', email), field('Name', name), field('Role', role)),
         el('label', { class: 'check' }, alerts, 'Receives stock alert emails'),
         el('label', { class: 'check' }, active, 'Active'),
         el('div', { class: 'actions' }, save, editing ? el('button', { class: 'secondary', onclick: () => show('staff') }, 'Cancel') : null)));

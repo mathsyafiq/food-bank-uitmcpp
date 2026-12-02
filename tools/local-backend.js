@@ -5,6 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { loadBackend } = require('../tests/fakes/apps-script.js');
+const { buildStaffPage } = require('./build-staff-page.js');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.PORT) || 8090;
@@ -23,7 +24,11 @@ t.Locations.push(
   t.Items.push({ item_id: 'NB-' + String(i + 1).padStart(3, '0'), name, category: i < 7 ? 'Makanan' : 'Kebersihan', unit: '', sort_order: i + 1, active: true, photo_version: '' });
 });
 t.Barcodes.push({ code: '04006381333931', item_id: 'NB-001' });
-t.Staff.push({ email: STAFF_EMAIL, name: 'Demo admin', role: 'admin', receives_alerts: true, active: true });
+t.Staff.push(
+  { email: STAFF_EMAIL, name: 'Demo admin', role: 'admin', receives_alerts: true, active: true },
+  // Signs in on the staff page at /staff/ with an emailed code; the code is printed below instead of sent.
+  { email: 'demo-volunteer@gmail.com', name: 'Demo volunteer', role: 'staff', receives_alerts: false, active: true },
+);
 t.Settings.push({ key: 'pwa_url', value: 'http://localhost:' + PORT + '/?p=P1' });
 // A made-up namelist for trying the import: staff Setup > Student namelist, paste the link printed below.
 const DEMO_NAMELIST = '1DemoNamelistAbcdefghijklmnopqrstuvwxyz';
@@ -116,7 +121,9 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'POST' && url.pathname === '/api') {
     if (API_DELAY_MS) await new Promise((resolve) => setTimeout(resolve, API_DELAY_MS));
+    const mailBefore = app.mail.length;
     const out = app.fn('doPost')({ postData: { contents: await body(req) } });
+    app.mail.slice(mailBefore).forEach((m) => console.log('Email to ' + m.to + ': ' + m.subject));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
     return res.end(out.text);
   }
@@ -133,9 +140,16 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(reply));
   }
-  if (url.pathname === '/staff') {
+  if (url.pathname === '/staff') { // The UiTM-only staff deployment (HtmlService), signed in as the demo admin.
     res.writeHead(200, { 'Content-Type': TYPES['.html'] });
     return res.end(staffPage());
+  }
+  // The staff page on the student app's site, built the way GitHub Actions builds it. signin.js comes from web/.
+  const built = { '/staff/': 'index.html', '/staff/index.html': 'index.html', '/staff/app.js': 'app.js', '/staff/carbon.html': 'carbon.html' };
+  if (built[url.pathname]) {
+    const name = built[url.pathname];
+    res.writeHead(200, { 'Content-Type': name.endsWith('.js') ? TYPES['.js'] : TYPES['.html'], 'Cache-Control': 'no-store' });
+    return res.end(buildStaffPage()[name]);
   }
   if (url.pathname === '/sw.js') {
     // No offline cache in the simulator, so edits always show on reload. The real sw.js is used on GitHub Pages.
@@ -145,7 +159,7 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =
   }
   if (url.pathname === '/config.js') {
     res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
-    return res.end(`window.APP_CONFIG = { apiUrl: '/api', staffUrl: '/staff', version: 'local' };`);
+    return res.end(`window.APP_CONFIG = { apiUrl: '/api', staffUrl: '/staff/', version: 'local' };`);
   }
   const isCore = url.pathname.startsWith('/core/');
   const base = path.join(ROOT, isCore ? 'core' : 'web');

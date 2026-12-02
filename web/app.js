@@ -791,7 +791,7 @@ function renderSetup() {
   const staffUrl = window.APP_CONFIG.staffUrl;
   const form = el('form', { class: 'card', novalidate: true },
     el('ol', { class: 'steps' },
-      el('li', null, 'Sign in to the staff app with your UiTM account.'),
+      el('li', null, 'Sign in to the staff app with the email on the staff list (a code is emailed to you).'),
       el('li', null, 'Open Devices and get a setup code for this pantry. It works once, for 10 minutes.'),
       el('li', null, 'Enter the code below.')),
     staffUrl ? el('a', { class: 'secondary', href: staffUrl, target: '_blank', rel: 'noopener' }, 'Staff sign-in (opens the staff app)') : null,

@@ -5,7 +5,7 @@ Inventory and self-service checkout for the UiTM food bank. Students record what
 | Part | Where | Who |
 |---|---|---|
 | Student app (PWA) | https://mathsyafiq.github.io/food-bank-uitmcpp/ | Students, on the pantry laptop, pantry phones or their own phones |
-| Staff app | [Staff web app](https://script.google.com/macros/s/AKfycbyDrHlZgISTgVhhI35MW-KOwnAXkks10Wj-9AZJ77ahIYO5EViH4ahiR2IYZ6nBTcsj/exec) (UiTM sign-in) | People listed in the Staff tab |
+| Staff app | https://mathsyafiq.github.io/food-bank-uitmcpp/staff/ (sign in with a code emailed to you; any email in the Staff tab, Gmail included). Backup for UiTM accounts: [UiTM-only staff link](https://script.google.com/macros/s/AKfycbyDrHlZgISTgVhhI35MW-KOwnAXkks10Wj-9AZJ77ahIYO5EViH4ahiR2IYZ6nBTcsj/exec) | People listed in the Staff tab |
 | Database | Google Sheet "Food Bank URHP – Database" in the Drive folder "Food Bank URHP" | Owner and admins only |
 
 Design and decisions: [CLAUDE.md](CLAUDE.md), [docs/PLAN.md](docs/PLAN.md), [docs/DECISIONS.md](docs/DECISIONS.md). Data handling: [docs/DATA-POLICY.md](docs/DATA-POLICY.md).
@@ -13,7 +13,7 @@ Design and decisions: [CLAUDE.md](CLAUDE.md), [docs/PLAN.md](docs/PLAN.md), [doc
 ## First-time setup
 
 1. **Authorise the backend (owner, once).** Open the spreadsheet, then Extensions > Apps Script. Open `backend/setup`, choose `setup` in the function menu, click Run, and allow the permissions. This creates the tabs, adds you as the first admin, and schedules the hourly and nightly jobs. It is safe to run again.
-2. **Open the staff app** (link above) with your UiTM account.
+2. **Open the staff app** (link above) and sign in with the code emailed to you. The owner is the first admin; to give a Gmail user access, an admin adds their email on the **Staff** tab.
 3. **Setup tab (admins):**
    - Rename the locations if needed. Setup creates `S1` Stor Pusat (Central Store) and `P1` Pantri 1. Add Pantri 2 when it opens.
    - Check the settings, especially **Student ID format** (default: 10 digits).
@@ -49,8 +49,8 @@ tools/     local servers and the deploy script
 ```
 
 - Tests: `npm test` (Node 22 or later, no packages to install).
-- Simulator: `node tools/local-backend.js`, then open http://localhost:8090/?p=P1 (student) and http://localhost:8090/staff. It runs the real backend code on demo data in memory.
+- Simulator: `node tools/local-backend.js`, then open http://localhost:8090/?p=P1 (student), http://localhost:8090/staff/ (staff page; sign in as demo-volunteer@gmail.com, the code is printed in the terminal) and http://localhost:8090/staff (the UiTM-only staff link, signed in as the demo admin). It runs the real backend code on demo data in memory.
 - Reports dashboard styles: `backend/ui/staff-carbon.html` is generated from a trimmed IBM Carbon build with IBM Plex Sans embedded. To change which Carbon components are included, edit `tools/carbon/dashboard.scss` and run `sh tools/carbon/build.sh` (needs npm; installs into a temporary folder, nothing is added to this repo).
 - Deploy the backend: `npm run deploy` (needs `clasp`, signed in as the owner). This updates both web app deployments: the API deployment open to anyone, the staff deployment limited to UiTM accounts.
-- Deploy the student app: push to `main`. GitHub Actions runs the tests and publishes `web/` and `core/` to Pages. Bump `version` in `web/config.js` and `VERSION` in `web/sw.js` when releasing.
+- Deploy the student app and the staff page: push to `main`. GitHub Actions runs the tests and publishes `web/` and `core/` to Pages, with the staff page built from `backend/ui` by `tools/build-staff-page.js`. Bump `version` in `web/config.js` and `VERSION` in `web/sw.js` when releasing.
 - The code lives in OneDrive. OneDrive syncs every change, so keep this folder set to "Always keep on this device", and treat GitHub as the backup.

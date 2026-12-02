@@ -25,6 +25,10 @@ function handlePublic_(request) {
   if (action === 'ping') return { time: new Date().toISOString() };
   if (action === 'redeemSetupCode') return redeemSetupCode_(payload);
   if (action === 'photos') return { photos: photosFor_(payload.item_ids) };
+  // Staff page on the student app's site (staffauth.js, decision 41).
+  if (action === 'staffRequestCode') return staffRequestCode_(payload);
+  if (action === 'staffVerifyCode') return staffVerifyCode_(payload);
+  if (action === 'staff') return staffApi_(request);
 
   const ctx = requestContext_(request);
   if (action === 'catalog') return catalogFor_(payload, ctx);

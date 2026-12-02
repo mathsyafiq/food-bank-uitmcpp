@@ -41,3 +41,9 @@ test('saving the Setup form with the default link stores it blank, so it keeps f
   app.fn('adminSaveSettings')({ pwa_url: 'https://foodbank.example.edu.my/' });
   assert.equal(storedPwa(app), 'https://foodbank.example.edu.my/');
 });
+
+test('a staff link still holding the UiTM-only address follows the staff page Gmail users can open', () => {
+  const app = seeded();
+  app.db.tables.Settings.push({ key: 'staff_url', value: 'https://script.google.com/macros/s/AKfycbyDrHlZgISTgVhhI35MW-KOwnAXkks10Wj-9AZJ77ahIYO5EViH4ahiR2IYZ6nBTcsj/exec' });
+  assert.equal(app.fn('getSettings_')().staff_url, 'https://mathsyafiq.github.io/food-bank-uitmcpp/staff/');
+});

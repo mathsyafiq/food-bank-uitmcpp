@@ -81,6 +81,7 @@ function getSettings_() {
   if (typeof OLD_PWA_URLS === 'object' && OLD_PWA_URLS.some((old) => settings.pwa_url.indexOf(old) === 0)) {
     settings.pwa_url = '';
   }
+  if (typeof OLD_STAFF_URLS === 'object' && OLD_STAFF_URLS.indexOf(settings.staff_url) >= 0) settings.staff_url = '';
   if (typeof APP_URLS === 'object') {
     settings.pwa_url = settings.pwa_url || APP_URLS.pwa;
     settings.staff_url = settings.staff_url || APP_URLS.staff;

@@ -121,7 +121,7 @@ From students, at every visit:
 
 The system also keeps each student's first and last visit dates and number of visits. We do **not** collect IC numbers, phone numbers, email, addresses, photos of students or location.
 
-From staff: UiTM email, name, role, and the actions each person takes (deliveries, transfers, stock counts, adjustments, voided visits, student look-ups).
+From staff: email (UiTM or personal, such as Gmail), name, role, and the actions each person takes (deliveries, transfers, stock counts, adjustments, voided visits, student look-ups, sign-ins). Staff sign in with a one-time code sent to that email; the code and the sign-in pass are never stored in the spreadsheet.
 
 ### 3. Why
 
@@ -168,7 +168,7 @@ Not covered by the nightly job:
 
 ### 7. Audit log
 
-The AuditLog tab records the time and staff email for each student look-up (a short part of the keyed code, not the ID), each HEP export (with the number of students), changes to the staff list and settings, new locations and items, and revoked devices. Only the owner can edit it. An admin reviews it monthly **(to confirm who, and how often)**.
+The AuditLog tab records the time and staff email for each student look-up (a short part of the keyed code, not the ID), each HEP export (with the number of students), changes to the staff list and settings, new locations and items, revoked devices, and each sign-in with an emailed code. Only the owner can edit it. An admin reviews it monthly **(to confirm who, and how often)**.
 
 ### 8. Exports for HEP
 

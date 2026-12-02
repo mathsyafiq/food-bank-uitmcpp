@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell available offline (CLAUDE.md section 9).
 // API calls are cross-site POSTs and always go to the network; the app keeps its own data in IndexedDB.
 // Bump VERSION with every release: a new version caches a complete, matching set of files.
-const VERSION = 'foodbank-0.4.0';
+const VERSION = 'foodbank-0.4.1';
 const SHELL = [
   './',
   'index.html',
@@ -44,6 +44,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   const scope = new URL(self.registration.scope).pathname;
+  if (url.pathname.indexOf(scope + 'staff/') === 0) return; // The staff page is not part of the student app.
   const isAppPage = url.pathname === scope || url.pathname === scope + 'index.html';
   if (request.mode === 'navigate' && !isAppPage) return; // Not the student app: leave it to the network.
   const navigate = request.mode === 'navigate';

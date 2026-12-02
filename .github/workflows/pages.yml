@@ -32,11 +32,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble site (web/ plus core/)
+      - name: Assemble site (web/ plus core/, and the staff page built from backend/ui)
         run: |
           mkdir _site
           cp -R web/. _site/
           cp -R core _site/core
+          node tools/build-staff-page.js _site/staff
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

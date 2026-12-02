@@ -2,6 +2,6 @@
 // The staff link still needs a UiTM sign-in and a row in the Staff tab.
 window.APP_CONFIG = {
   apiUrl: 'https://script.google.com/macros/s/AKfycbyyhWf-E9CiUDLStoazoWXhg0cRLzd3_RYixFufS3aS_eux39ehnswkwh8QqUMqpkOh/exec',
-  staffUrl: 'https://script.google.com/macros/s/AKfycbyDrHlZgISTgVhhI35MW-KOwnAXkks10Wj-9AZJ77ahIYO5EViH4ahiR2IYZ6nBTcsj/exec',
-  version: '0.4.0',
+  staffUrl: 'https://mathsyafiq.github.io/food-bank-uitmcpp/staff/',
+  version: '0.4.1',
 };

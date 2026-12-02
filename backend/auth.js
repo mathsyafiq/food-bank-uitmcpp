@@ -5,7 +5,8 @@
 // So every such function must go through staffCall_() or check the caller itself.
 
 function currentStaff_() {
-  const email = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
+  // The staff page on the student app's site carries a signed pass (staffauth.js); otherwise Google says who it is.
+  const email = passEmail_ !== null ? passEmail_ : String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
   if (!email) throw new ApiError('NOT_SIGNED_IN');
   const row = Db.read('Staff').filter((s) => String(s.email).trim().toLowerCase() === email && truthy_(s.active))[0];
   if (!row) throw new ApiError('NOT_STAFF');

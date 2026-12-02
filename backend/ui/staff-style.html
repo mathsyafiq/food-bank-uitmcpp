@@ -197,6 +197,21 @@
   #toast.show { opacity: 1; transform: none; transition-duration: 220ms; transition-timing-function: var(--ease-out); }
   #toast.error { background: #b42318; }
 
+  /* ---------- Sign-in with an emailed code (staff page on the student app's site, decision 41) ---------- */
+  .signin { max-width: 420px; margin: 32px auto; }
+  .signin h2 { margin-top: 0; }
+  .signin label { margin-top: 16px; }
+  .signin-code { font-size: 24px; font-weight: 600; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+  .signin-error { min-height: 1.5em; margin: 10px 0 0; color: var(--danger); font-size: 14px; font-weight: 600; }
+  .signin-error:empty { min-height: 0; }
+  .signin .actions button { flex: 1 1 auto; }
+  .signin-links { margin: 14px 0 0; color: var(--text-muted); font-size: 14px; }
+  .text-button {
+    padding: 4px 0; border: 0; background: none; color: var(--text-muted); cursor: pointer;
+    text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) { .text-button:hover { color: var(--text); } }
+
   /* ---------- Waiting on the server (docs/DECISIONS.md 38) ----------
      The pressed button keeps its size: its label blurs out and a spinner scales in (150 ms ease-out). A thin bar
      runs along the top while any call is out, appearing after 120 ms so quick answers never flash it. Both move

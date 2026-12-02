@@ -53,7 +53,7 @@ Pantry devices (laptop and pantry phones) are set up once by staff, using a devi
 - Up to 5 items per visit (setting `max_items_per_visit`); students who need more start another visit. No visit limit (decision 40).
 
 ### Staff
-- Sign in with UiTM Google Workspace accounts.
+- Sign in with a 6-digit code emailed to their address (UiTM or personal, such as Gmail) on the staff page at `/staff/` of the student app's site (decision 41). The UiTM-only staff link (option B below) still works as a backup.
 - Access only for emails in the Staff tab with `active = TRUE`.
 - Roles:
   - `admin`: everything, plus the staff list, roster import, settings, and student visit history.
@@ -68,6 +68,8 @@ Constraint: a page on GitHub Pages can only call an Apps Script web app deployed
 - **C. Shared staff PIN.** Simple, but `staff_email` would be whatever someone typed, so there is no real audit trail. Not recommended.
 
 **Decided: B.** The PWA keeps the student flow, pantry device setup, and the sync status screen. None of these need a staff login.
+
+**Added 2026-12-02: D. Emailed code (decision 41).** Helpers with personal Gmail accounts need staff access, which B cannot give (and moving the system to a personal account would break B for everyone but the owner). The staff page now also runs on the student app's site: staff type their email, receive a one-time code, and get a signed pass for one shift that goes in the request body of every staff call to the public API. B stays as a backup for UiTM accounts.
 
 ## 5. Core Flows
 
